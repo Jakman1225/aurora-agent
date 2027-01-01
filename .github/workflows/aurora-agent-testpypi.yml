@@ -16,11 +16,20 @@ jobs:
     if: ${{ inputs.confirm_test_distribution }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.13"
+
+      - name: Check the release record before public test distribution
+        run: |
+          python scripts/current_release_manifest.py verify
+          python scripts/check_distribution_approval.py
+          python -m pip install -e ".[test,stage-g]"
+          python -m pytest
 
       - name: Install build tooling
         run: |
@@ -48,7 +57,7 @@ jobs:
       - name: Validate distributions
         run: python -m twine check dist/*
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: testpypi-python-package-distributions
           path: dist/
@@ -64,11 +73,11 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: testpypi-python-package-distributions
           path: dist/
 
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           repository-url: https://test.pypi.org/legacy/

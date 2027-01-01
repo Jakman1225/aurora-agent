@@ -10,9 +10,14 @@ on:
       - "examples/**"
       - "pyproject.toml"
       - "MANIFEST.in"
+      - "DISTRIBUTION_APPROVAL.txt"
+      - "SOURCE_SHA256SUMS.txt"
+      - "CURRENT_RELEASE_MANIFEST.json"
+      - "scripts/**"
+      - ".github/workflows/**"
       - "LICENSE"
       - "NOTICE"
-      - ".github/workflows/aurora-agent-test.yml"
+      - ".github/dependabot.yml"
   pull_request:
     paths:
       - ".editorconfig"
@@ -22,9 +27,14 @@ on:
       - "examples/**"
       - "pyproject.toml"
       - "MANIFEST.in"
+      - "DISTRIBUTION_APPROVAL.txt"
+      - "SOURCE_SHA256SUMS.txt"
+      - "CURRENT_RELEASE_MANIFEST.json"
+      - "scripts/**"
+      - ".github/workflows/**"
       - "LICENSE"
       - "NOTICE"
-      - ".github/workflows/aurora-agent-test.yml"
+      - ".github/dependabot.yml"
 
 permissions:
   contents: read
@@ -36,11 +46,16 @@ jobs:
         python-version: ["3.11", "3.12", "3.13"]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: ${{ matrix.python-version }}
+
+      - name: Verify the complete source snapshot
+        run: python scripts/current_release_manifest.py verify
 
       - name: Install test dependencies
         run: |

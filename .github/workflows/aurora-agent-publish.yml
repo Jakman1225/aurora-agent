@@ -19,7 +19,9 @@ jobs:
       version: ${{ steps.release-metadata.outputs.version }}
       tag: ${{ steps.release-metadata.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
 
       - name: Validate tag, package identity, version, and license
         id: release-metadata
@@ -56,11 +58,9 @@ jobs:
                   f"Run this workflow from tag {expected_tag}; current ref is {actual_ref}"
               )
 
-          approval = Path("DISTRIBUTION_APPROVAL.txt").read_text(encoding="utf-8")
-          if f"Approved version: {version}" not in approval:
-              raise SystemExit(f"Distribution approval does not cover version {version}")
-          if f"Approved release tag: {expected_tag}" not in approval:
-              raise SystemExit(f"Distribution approval does not cover tag {expected_tag}")
+          import subprocess
+          subprocess.run(["python", "scripts/current_release_manifest.py", "verify"], check=True)
+          subprocess.run(["python", "scripts/check_distribution_approval.py"], check=True)
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               output.write(f"version={version}\n")
@@ -76,11 +76,20 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.13"
+
+      - name: Recheck the exact tag under the publishing interpreter
+        run: |
+          python scripts/check_distribution_approval.py
+          python -m pip install -e ".[test,stage-g]"
+          python -m pytest
+          python scripts/current_release_manifest.py verify
 
       - name: Install release tooling
         run: |
@@ -117,7 +126,7 @@ jobs:
           cat SHA256SUMS.txt
 
       - name: Attest release artifact provenance
-        uses: actions/attest@v4
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
           subject-path: |
             dist/*.whl
@@ -126,12 +135,12 @@ jobs:
             dist/SHA256SUMS.txt
 
       - name: Attach the CycloneDX SBOM to the wheel
-        uses: actions/attest@v4
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:
           subject-path: dist/*.whl
           sbom-path: dist/aurora-agent-${{ needs.validate-release.outputs.version }}.cdx.json
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: python-package-distributions
           path: dist/
@@ -149,7 +158,7 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: python-package-distributions
           path: dist/
@@ -161,7 +170,7 @@ jobs:
           cp dist/*.whl dist/*.tar.gz pypi-dist/
 
       - name: Publish package distributions to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           packages-dir: pypi-dist/
 
@@ -175,7 +184,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: python-package-distributions
           path: dist/
