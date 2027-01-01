@@ -2,39 +2,7 @@ name: SDK tests
 
 on:
   push:
-    paths:
-      - ".editorconfig"
-      - "README.md"
-      - "src/**"
-      - "tests/**"
-      - "examples/**"
-      - "pyproject.toml"
-      - "MANIFEST.in"
-      - "DISTRIBUTION_APPROVAL.txt"
-      - "SOURCE_SHA256SUMS.txt"
-      - "CURRENT_RELEASE_MANIFEST.json"
-      - "scripts/**"
-      - ".github/workflows/**"
-      - "LICENSE"
-      - "NOTICE"
-      - ".github/dependabot.yml"
   pull_request:
-    paths:
-      - ".editorconfig"
-      - "README.md"
-      - "src/**"
-      - "tests/**"
-      - "examples/**"
-      - "pyproject.toml"
-      - "MANIFEST.in"
-      - "DISTRIBUTION_APPROVAL.txt"
-      - "SOURCE_SHA256SUMS.txt"
-      - "CURRENT_RELEASE_MANIFEST.json"
-      - "scripts/**"
-      - ".github/workflows/**"
-      - "LICENSE"
-      - "NOTICE"
-      - ".github/dependabot.yml"
 
 permissions:
   contents: read
@@ -53,6 +21,9 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: ${{ matrix.python-version }}
+
+      - name: Verify distribution policy
+        run: python scripts/test_promotion_checks.py
 
       - name: Verify the complete source snapshot
         run: python scripts/current_release_manifest.py verify

@@ -9,6 +9,7 @@ on:
         type: boolean
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -22,6 +23,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
+
+      - name: Require the approved tag to point to tested protected main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/verify_promotion_checks.py
 
       - name: Validate tag, package identity, version, and license
         id: release-metadata
@@ -146,9 +152,24 @@ jobs:
           path: dist/
           if-no-files-found: error
 
+  recheck:
+    needs: build-and-attest
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+
+      - name: Require the approved tag to point to tested protected main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/verify_promotion_checks.py
+
   publish:
     if: ${{ inputs.confirm_distribution_approved }}
     needs:
+      - recheck
       - validate-release
       - build-and-attest
     runs-on: ubuntu-latest
