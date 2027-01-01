@@ -1,6 +1,7 @@
 """Offline contract checks for release eligibility."""
 from copy import deepcopy
 import unittest
+from pathlib import Path
 
 from verify_promotion_checks import JOBS, check, verify_tag
 
@@ -40,6 +41,15 @@ class Eligibility(unittest.TestCase):
             verify_tag("d" * 40, "refs/tags/v1.2.3", fetch)
         with self.assertRaises(ValueError):
             verify_tag(REVISION, "refs/heads/main", fetch)
+
+    def test_distribution_depends_on_completed_recheck(self):
+        workflows = Path(__file__).resolve().parents[1] / ".github/workflows"
+        for index, build in [("testpypi", "build"), ("publish", "build-and-attest")]:
+            text = (workflows / f"aurora-agent-{index}.yml").read_text()
+            recheck, publish = text.split("  recheck:\n")[1].split("  publish:\n")
+            self.assertIn(f"    needs: {build}\n", recheck)
+            self.assertIn("verify_promotion_checks.py", recheck)
+            self.assertIn("recheck", publish.split("runs-on:")[0])
 
     def test_all_required(self):
         self.assertTrue(check(REPO, REVISION, self.fetch))

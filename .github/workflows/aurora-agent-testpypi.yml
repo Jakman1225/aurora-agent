@@ -70,7 +70,7 @@ jobs:
           if-no-files-found: error
 
   recheck:
-    needs: [build, recheck]
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

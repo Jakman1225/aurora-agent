@@ -1,5 +1,5 @@
 {
-  "base_head": "754ace65f25ad1ba05434b7e95ffda8d36bb3627",
+  "base_head": "ef37acfa652c8c4cac7133e980b7d20b4c88183d",
   "canonical_content": "Git index blob bytes after repository clean/eol filters",
   "digest_algorithm": "SHA-256",
   "excluded_outputs": [
@@ -7,9 +7,9 @@
     "SOURCE_SHA256SUMS.txt"
   ],
   "file_count": 109,
-  "generated_at_utc": "2027-01-01T05:54:42+00:00",
+  "generated_at_utc": "2027-01-01T05:56:56+00:00",
   "schema": "aurora.current-release-manifest.v1",
   "snapshot_basis": "git_index",
   "source_sums_file": "SOURCE_SHA256SUMS.txt",
-  "source_sums_sha256": "36de3cfd8bf0bafb57a5784ab45708dfffa2bb82560437f54642a1d4dc7deb63"
+  "source_sums_sha256": "6afa237bf04e4531db86c7ca137394808f90b27662293ed389948bb13ca76c15"
 }
